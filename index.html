@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cánh đồng tulip và hướng dương</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&display=swap">
+<style>
+:root{--chip:#ffffffd9;--chip-ink:#2b2a26;--chip-on:#2b2a26;--chip-on-ink:#fff;
+  box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--chip:#1d1c19cc;--chip-ink:#f1efe8;--chip-on:#f1efe8;--chip-on-ink:#1d1c19}}
+:root[data-theme="dark"]{--chip:#1d1c19cc;--chip-ink:#f1efe8;--chip-on:#f1efe8;--chip-on-ink:#1d1c19}
+html,body{height:100%;margin:0;background:#9fd0f0;overflow:hidden;font-family:system-ui,sans-serif}
+svg#scene{position:fixed;inset:0;width:100%;height:100%}
+h1{position:fixed;left:clamp(16px,4vw,48px);top:calc(env(safe-area-inset-top,0px) + clamp(16px,3vw,36px));margin:0;
+  font:600 clamp(1.5rem,4.2vw,3rem)/1.1 "Fraunces",Georgia,serif;color:var(--ink,#fff);text-shadow:0 2px 12px #0003;max-width:14ch;text-wrap:balance}
+.ctl{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 18px);display:flex;gap:6px;
+  padding:6px;border-radius:999px;background:var(--chip);backdrop-filter:blur(8px)}
+.ctl button{border:0;border-radius:999px;padding:9px 16px;font:inherit;font-size:.95rem;background:transparent;color:var(--chip-ink);cursor:pointer}
+.ctl button[aria-pressed="true"]{background:var(--chip-on);color:var(--chip-on-ink)}
+.ctl button:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 76px);margin:0;
+  color:#fff;font-size:.9rem;text-shadow:0 1px 6px #0005;white-space:nowrap;pointer-events:none}
+
+/* chuyển động cơ bản */
+.sw{transform-box:fill-box;transform-origin:50% 100%;animation:sway 4s ease-in-out infinite alternate}
+@keyframes sway{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.cloud{animation:drift 90s linear infinite}
+@keyframes drift{from{transform:translateX(-300px)}to{transform:translateX(1500px)}}
+#field .sw{cursor:pointer}
+#field .sw:hover{filter:brightness(1.12) drop-shadow(0 0 4px #fff8)}
+
+/* chim */
+.bird{animation:birdFly 45s linear infinite}
+@keyframes birdFly{from{transform:translateX(-150px)}to{transform:translateX(1300px)}}
+
+/* cánh bướm đập */
+.bfw{transform-box:fill-box;transform-origin:50% 50%;animation:flap .35s ease-in-out infinite alternate}
+@keyframes flap{from{transform:scaleX(1)}to{transform:scaleX(.25)}}
+
+/* 8 con bướm, mỗi con một đường bay riêng */
+.bf1{animation:bfFly1 26s linear infinite}
+@keyframes bfFly1{0%{transform:translate(-80px,520px)}50%{transform:translate(600px,420px)}100%{transform:translate(1300px,500px)}}
+.bf2{animation:bfFly2 22s linear infinite}
+@keyframes bfFly2{0%{transform:translate(1300px,200px)}50%{transform:translate(600px,320px)}100%{transform:translate(-80px,480px)}}
+.bf3{animation:bfFly3 14s linear infinite}
+@keyframes bfFly3{0%{transform:translate(720px,520px)}25%{transform:translate(600px,400px)}50%{transform:translate(480px,520px)}75%{transform:translate(600px,640px)}100%{transform:translate(720px,520px)}}
+.bf4{animation:bfFly4 30s linear infinite}
+@keyframes bfFly4{0%{transform:translate(100px,600px)}20%{transform:translate(300px,350px)}40%{transform:translate(500px,600px)}60%{transform:translate(800px,330px)}80%{transform:translate(1000px,600px)}100%{transform:translate(100px,600px)}}
+.bf5{animation:bfFly5 24s linear infinite}
+@keyframes bfFly5{0%{transform:translate(1300px,600px)}50%{transform:translate(600px,380px)}100%{transform:translate(1300px,600px)}}
+.bf6{animation:bfFly6 20s linear infinite}
+@keyframes bfFly6{0%{transform:translate(-80px,640px)}50%{transform:translate(500px,350px)}100%{transform:translate(-80px,640px)}}
+.bf7{animation:bfFly7 18s linear infinite}
+@keyframes bfFly7{0%{transform:translate(300px,450px)}25%{transform:translate(450px,380px)}50%{transform:translate(300px,450px)}75%{transform:translate(150px,520px)}100%{transform:translate(300px,450px)}}
+.bf8{animation:bfFly8 16s ease-in-out infinite}
+@keyframes bfFly8{0%{transform:translate(150px,660px)}50%{transform:translate(150px,300px)}100%{transform:translate(150px,660px)}}
+
+/* bướm bay lên từ hoa */
+#flyers{pointer-events:none}
+.pop{opacity:0;animation:popUp var(--dur,8s) ease-out infinite;animation-delay:var(--delay,0s)}
+@keyframes popUp{
+  0%{transform:translate(0,0) scale(.2);opacity:0}
+  10%{opacity:1;transform:translate(0,-10px) scale(1)}
+  100%{transform:translate(var(--dx,0px),-300px) scale(1);opacity:0}
+}
+
+/* ong */
+.bee{animation:beeFly 7s ease-in-out infinite alternate}
+@keyframes beeFly{from{transform:translate(0,0)}to{transform:translate(160px,-50px)}}
+
+@media (prefers-reduced-motion:reduce){
+  .sw,.cloud,.bfw,.bird,.bee,.pop,.bf1,.bf2,.bf3,.bf4,.bf5,.bf6,.bf7,.bf8{animation:none}
+  .inv-card{animation:none}
+}
+
+/* thiệp mời */
+.inv{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:center;padding:20px;
+  background:#2b1a2099;backdrop-filter:blur(3px)}
+.inv[hidden]{display:none}
+.inv-card{position:relative;width:min(92vw,420px);padding:34px 28px 26px;border-radius:22px;background:#fffaf2;color:#5a2d3a;
+  text-align:center;box-shadow:0 20px 50px #0006;animation:bloom .55s cubic-bezier(.2,.9,.3,1.2) both}
+.inv-card::before{content:"";position:absolute;inset:10px;border:1.5px dashed #e8a0b0;border-radius:14px;pointer-events:none}
+@keyframes bloom{from{opacity:0;transform:scale(.3) rotate(-6deg)}to{opacity:1;transform:none}}
+.inv-deco{font-size:1.6rem;letter-spacing:.4em;margin:0 0 6px}
+.inv-kicker{margin:0;font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;color:#c2566f}
+.inv-card h2{font:600 2rem/1.15 "Fraunces",Georgia,serif;margin:8px 0 14px;color:#5a2d3a}
+.inv-to{font:italic 400 1.1rem "Fraunces",Georgia,serif;margin:0 0 10px}
+.inv-body{margin:0 0 14px;line-height:1.55}
+.inv-sign{margin:0 0 18px;font-weight:600}
+.inv-close{border:0;border-radius:999px;padding:10px 22px;font:inherit;background:#c2566f;color:#fff;cursor:pointer}
+.inv-close:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+.inv-img{display:block;width:100%;max-height:180px;object-fit:cover;border-radius:12px;margin:0 0 12px}
+.inv-img[hidden],.inv-extra[hidden]{display:none}
+.inv-extra{margin:0 0 10px}
+.inv-extra a{color:#c2566f;font-weight:600}
+</style>
+</head>
+<body>
+<h1>Cánh đồng tulip và hướng dương</h1>
+
+<svg id="scene" viewBox="0 0 1200 700" preserveAspectRatio="xMidYMax slice" role="img" aria-label="Cánh đồng đầy hoa đung đưa trong gió">
+<defs>
+  <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop id="s1" offset="0" stop-color="#0091ea"/><stop id="s2" offset="1" stop-color="#7fe3ff"/></linearGradient>
+  <linearGradient id="gr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7fb83e"/><stop offset="1" stop-color="#2f6b26"/></linearGradient>
+  <radialGradient id="glow"><stop offset="0" stop-color="#fff6c8" stop-opacity=".9"/><stop offset="1" stop-color="#fff6c8" stop-opacity="0"/></radialGradient>
+
+  <g id="tulip">
+    <path d="M0 0C2-30-2-60 0-85" stroke="#3f8a2e" stroke-width="3.2" fill="none" stroke-linecap="round"/>
+    <path d="M0-2C-20-18-24-46-15-66C-6-46-2-24 0-2Z" fill="#4a9a35"/>
+    <path d="M0-2C16-14 22-34 17-52C8-38 2-22 0-2Z" fill="#3a8329"/>
+    <path d="M-14-80C-17-104-7-112 0-119C7-112 17-104 14-80C8-71-8-71-14-80Z" fill="currentColor"/>
+    <path d="M-14-80C-17-98-9-108-2-111C-2-95-4-80 0-73C-8-71-12-75-14-80Z" fill="currentColor"/>
+    <path d="M14-80C17-98 9-108 2-111C2-95 4-80 0-73C8-71 12-75 14-80Z" fill="#000" opacity=".14"/>
+    <path d="M-14-80C-17-98-9-108-2-111C-2-95-4-80 0-73C-8-71-12-75-14-80Z" fill="#fff" opacity=".14"/>
+  </g>
+  <g id="sun">
+    <path d="M0 0C4-55-4-105 0-150" stroke="#4f7d2a" stroke-width="5.5" fill="none" stroke-linecap="round"/>
+    <path d="M0-30C-34-34-50-58-48-78C-18-72-4-52 0-30Z" fill="#4a8a2c"/>
+    <path d="M0-70C30-72 46-92 44-110C16-106 2-90 0-70Z" fill="#3d7824"/>
+    <g id="head" transform="translate(0 -158)"></g>
+  </g>
+  <g id="hydrangea">
+    <path d="M0 0C2-30-2-60 0-80" stroke="#3f8a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M0-20C-18-30-26-44-22-58C-10-50-4-36 0-20Z" fill="#4a9a35"/>
+    <path d="M0-30C16-40 24-54 20-68C10-58 4-44 0-30Z" fill="#3a8329"/>
+    <g fill="currentColor">
+      <circle cx="-9" cy="-102" r="8"/><circle cx="7" cy="-104" r="8"/><circle cx="-2" cy="-92" r="8"/>
+      <circle cx="-12" cy="-88" r="7"/><circle cx="10" cy="-90" r="7"/><circle cx="0" cy="-112" r="7"/>
+      <circle cx="-14" cy="-108" r="6"/><circle cx="14" cy="-102" r="6"/>
+    </g>
+    <g fill="#fff" opacity=".25"><circle cx="-6" cy="-106" r="2.5"/><circle cx="5" cy="-96" r="2.5"/><circle cx="-1" cy="-116" r="2"/></g>
+  </g>
+  <g id="wisteria">
+    <path d="M0 0C1-40 -1-70 0-90" stroke="#4f7d2a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M0-60C-14-68-20-82-16-94C-6-86-2-74 0-60Z" fill="#4a9a35"/>
+    <g fill="currentColor">
+      <circle cx="2" cy="-90" r="5"/><circle cx="7" cy="-84" r="5"/><circle cx="10" cy="-77" r="5"/>
+      <circle cx="12" cy="-69" r="5"/><circle cx="11" cy="-61" r="5"/><circle cx="9" cy="-53" r="4.5"/>
+      <circle cx="6" cy="-46" r="4.5"/><circle cx="3" cy="-40" r="4"/>
+    </g>
+    <g fill="#c7a6f0" opacity=".6"><circle cx="8" cy="-80" r="2"/><circle cx="13" cy="-64" r="2"/><circle cx="5" cy="-44" r="2"/></g>
+  </g>
+  <g id="poppy">
+    <path d="M0 0C1-40 -1-70 0-88" stroke="#4f8a33" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M0-20C-16-28-22-44-16-56C-6-48-2-34 0-20Z" fill="#4a9a35"/>
+    <g fill="currentColor">
+      <ellipse cx="0" cy="-108" rx="11" ry="12" transform="rotate(-45 0 -100)"/>
+      <ellipse cx="0" cy="-108" rx="11" ry="12" transform="rotate(-15 0 -100)"/>
+      <ellipse cx="0" cy="-108" rx="11" ry="12" transform="rotate(15 0 -100)"/>
+      <ellipse cx="0" cy="-108" rx="11" ry="12" transform="rotate(45 0 -100)"/>
+    </g>
+    <circle cy="-100" r="5" fill="#2a1a14"/>
+  </g>
+  <g id="lavender">
+    <path d="M0 0C1-50 -1-80 0-104" stroke="#5f8f3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M0-6C-10-14-14-26-10-34C-4-26-2-16 0-6Z" fill="#4a9a35"/>
+    <path d="M0-6C10-14 14-26 10-34C4-26 2-16 0-6Z" fill="#4a9a35"/>
+    <g fill="#aa00ff">
+      <ellipse cx="-3" cy="-98" rx="4" ry="5"/><ellipse cx="3" cy="-92" rx="4" ry="5"/>
+      <ellipse cx="-3" cy="-86" rx="3.5" ry="4.5"/><ellipse cx="3" cy="-80" rx="3" ry="4"/>
+      <ellipse cx="0" cy="-110" rx="3.5" ry="5"/>
+    </g>
+    <g fill="#ea80fc"><ellipse cx="3" cy="-104" rx="3.5" ry="4.5"/><ellipse cx="-3" cy="-95" rx="3" ry="4"/></g>
+  </g>
+  <g id="daisy">
+    <path d="M0 0C1-40-1-60 0-80" stroke="#3f8a2e" stroke-width="2.8" fill="none" stroke-linecap="round"/>
+    <path d="M0-22C-14-30-20-42-14-52C-6-44-2-32 0-22Z" fill="#4a9a35"/>
+    <g fill="currentColor">
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(0 0 -80)"/>
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(45 0 -80)"/>
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(90 0 -80)"/>
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(135 0 -80)"/>
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(180 0 -80)"/>
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(225 0 -80)"/>
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(270 0 -80)"/>
+      <ellipse cx="0" cy="-88" rx="4.5" ry="9" transform="rotate(315 0 -80)"/>
+    </g>
+    <circle cy="-80" r="5" fill="#ffd21f"/>
+  </g>
+  <g id="rose">
+    <path d="M0 0C2-30-2-60 0-80" stroke="#3f8a2e" stroke-width="3" fill="none" stroke-linecap="round"/>
+    <path d="M0-30C-18-38-24-54-18-64C-8-56-2-42 0-30Z" fill="#4a9a35"/>
+    <path d="M0-40C16-48 22-62 18-72C10-64 4-52 0-40Z" fill="#3a8329"/>
+    <path d="M-13-98C-16-114 16-114 13-98C12-88-12-88-13-98Z" fill="currentColor"/>
+    <path d="M-7-99C-8-107 6-109 7-100C7-94-5-94-7-99Z" fill="#000" opacity=".15"/>
+    <path d="M-3-101C-3-104 3-104 3-101" stroke="#000" stroke-opacity=".25" stroke-width="1.4" fill="none"/>
+  </g>
+  <g id="lavwhite">
+    <path d="M0 0C1-50-1-80 0-104" stroke="#5f8f3a" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M0-6C-10-14-14-26-10-34C-4-26-2-16 0-6Z" fill="#4a9a35"/>
+    <path d="M0-6C10-14 14-26 10-34C4-26 2-16 0-6Z" fill="#4a9a35"/>
+    <g fill="#f4f1ff" stroke="#c9bfe0" stroke-width=".6">
+      <ellipse cx="-3" cy="-98" rx="4" ry="5"/><ellipse cx="3" cy="-92" rx="4" ry="5"/>
+      <ellipse cx="-3" cy="-86" rx="3.5" ry="4.5"/><ellipse cx="3" cy="-80" rx="3" ry="4"/>
+      <ellipse cx="0" cy="-110" rx="3.5" ry="5"/>
+    </g>
+    <g fill="#ffffff"><ellipse cx="3" cy="-104" rx="3.5" ry="4.5"/><ellipse cx="-3" cy="-95" rx="3" ry="4"/></g>
+  </g>
+  <g id="lotus">
+    <ellipse cy="-4" rx="16" ry="4.5" fill="#4a9a35"/>
+    <path d="M0 0C1-12 0-24 0-38" stroke="#3f8a2e" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <g fill="currentColor">
+      <path d="M0-38C-10-48-10-68 0-82C10-68 10-48 0-38Z"/>
+      <path d="M-2-38C-18-42-22-62-12-74C-6-64-4-50-2-38Z" opacity=".9"/>
+      <path d="M2-38C18-42 22-62 12-74C6-64 4-50 2-38Z" opacity=".9"/>
+    </g>
+    <path d="M0-44C-4-56-4-66 0-74" stroke="#fff" stroke-opacity=".5" stroke-width="1.5" fill="none"/>
+  </g>
+</defs>
+
+<rect width="1200" height="700" fill="url(#sky)"/>
+<circle id="sunDisc" cx="900" cy="150" r="150" fill="url(#glow)"/>
+<circle id="sunCore" cx="900" cy="150" r="42" fill="#fff3b0"/>
+<g class="cloud" fill="#fff" opacity=".85"><ellipse cx="200" cy="120" rx="90" ry="22"/><ellipse cx="250" cy="105" rx="60" ry="22"/></g>
+<g class="cloud" fill="#fff" opacity=".7" style="animation-delay:-45s"><ellipse cx="200" cy="200" rx="70" ry="16"/><ellipse cx="235" cy="190" rx="44" ry="16"/></g>
+
+<g opacity=".45" fill="none" stroke-width="12" pointer-events="none">
+<path d="M300 470A300 300 0 0 1 900 470" stroke="red"/>
+<path d="M312 470A288 288 0 0 1 888 470" stroke="orange"/>
+<path d="M324 470A276 276 0 0 1 876 470" stroke="yellow"/>
+<path d="M336 470A264 264 0 0 1 864 470" stroke="lightgreen"/>
+<path d="M348 470A252 252 0 0 1 852 470" stroke="deepskyblue"/>
+<path d="M360 470A240 240 0 0 1 840 470" stroke="blueviolet"/>
+</g>
+
+<g class="bird" pointer-events="none" fill="none" stroke="navy" stroke-width="2.2" stroke-linecap="round"><path d="M120 150q8-8 16 0q8-8 16 0"/></g>
+<g class="bird" style="animation-delay:-18s" pointer-events="none" fill="none" stroke="navy" stroke-width="2" stroke-linecap="round"><path d="M100 210q6-6 12 0q6-6 12 0"/></g>
+
+<path id="h1" d="M0 420Q150 340 330 390T680 380T1000 370T1200 400V470H0Z" fill="#8fb98a"/>
+<path id="h2" d="M0 440Q220 390 450 425T850 415T1200 430V490H0Z" fill="#6ea35f"/>
+<rect y="430" width="1200" height="270" fill="url(#gr)"/>
+<g id="field"></g>
+<g id="flyers"></g>
+
+<!-- 8 con bướm: mỗi con gồm 2 cánh (path class="bfw") và thân (ellipse) -->
+<g class="bf1" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="red"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="red"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+<g class="bf2" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="deepskyblue"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="deepskyblue"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+<g class="bf3" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="gold"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="gold"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+<g class="bf4" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="darkviolet"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="darkviolet"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+<g class="bf5" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="hotpink"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="hotpink"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+<g class="bf6" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="lime"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="lime"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+<g class="bf7" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="orange"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="orange"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+<g class="bf8" pointer-events="none"><g>
+  <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="blue"/>
+  <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="blue"/>
+  <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+</g></g>
+
+<g transform="translate(380 360)" pointer-events="none"><g class="bee">
+  <ellipse cx="-1" cy="-7" rx="4" ry="2.5" fill="#fff" opacity=".7"/>
+  <ellipse rx="7" ry="5" fill="gold"/>
+  <rect x="-2.5" y="-5" width="2" height="10" fill="#2a1a14" opacity=".7"/>
+  <rect x="1" y="-5" width="2" height="10" fill="#2a1a14" opacity=".7"/>
+</g></g>
+<g transform="translate(700 300)" pointer-events="none"><g class="bee" style="animation-delay:-4s">
+  <ellipse cx="-1" cy="-7" rx="4" ry="2.5" fill="#fff" opacity=".7"/>
+  <ellipse rx="7" ry="5" fill="gold"/>
+  <rect x="-2.5" y="-5" width="2" height="10" fill="#2a1a14" opacity=".7"/>
+  <rect x="1" y="-5" width="2" height="10" fill="#2a1a14" opacity=".7"/>
+</g></g>
+
+<rect id="tint" width="1200" height="700" fill="#ff7a3c" opacity="0" pointer-events="none"/>
+</svg>
+
+<p class="hint">Chạm vào một bông hoa để mở thiệp 💌</p>
+
+<div class="ctl" role="group" aria-label="Thời điểm trong ngày">
+  <button type="button" data-t="morning" aria-pressed="false">Buổi sáng</button>
+  <button type="button" data-t="noon" aria-pressed="true">Buổi trưa</button>
+  <button type="button" data-t="sunset" aria-pressed="false">Hoàng hôn</button>
+</div>
+
+<div class="inv" id="inv" hidden>
+  <div class="inv-card" role="dialog" aria-modal="true" aria-labelledby="invTitle">
+    <p class="inv-deco">🌷 🌻 🌷</p>
+    <p class="inv-kicker">Thiệp mời</p>
+    <h2 id="invTitle"></h2>
+    <p class="inv-to" id="invTo"></p>
+    <p class="inv-body" id="invBody"></p>
+    <img class="inv-img" id="invImg" alt="" hidden>
+    <p class="inv-extra"><a id="invMap" href="#" target="_blank" rel="noopener" hidden>📍 Xem bản đồ</a></p>
+    <p class="inv-sign" id="invFrom"></p>
+    <button type="button" class="inv-close">Đóng thiệp</button>
+  </div>
+</div>
+
+<script>
+// ===== Số ngẫu nhiên có hạt giống (cánh đồng luôn giống nhau mỗi lần mở) =====
+let seed=7;
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+
+// ===== Đầu hướng dương =====
+const head=document.getElementById("head");
+let hs="";
+for(let i=0;i<18;i++)hs+=`<ellipse rx="9" ry="25" cy="-27" fill="#f2a900" transform="rotate(${i*20})"/>`;
+for(let i=0;i<18;i++)hs+=`<ellipse rx="8" ry="22" cy="-25" fill="#ffd21f" transform="rotate(${i*20+10})"/>`;
+hs+=`<circle r="19" fill="#5b3716"/><circle r="12" fill="#3d2410"/>`;
+for(let i=0;i<14;i++){const a=i*2.4,r=3+i*.9;hs+=`<circle cx="${(Math.cos(a)*r).toFixed(1)}" cy="${(Math.sin(a)*r).toFixed(1)}" r="1.4" fill="#8a5a2b"/>`}
+head.innerHTML=hs;
+
+// ===== Loài hoa và tỉ lệ xuất hiện (tổng = 1) =====
+const colors=["#ff1744","#ff4ecd","#ffea00","#651fff","#ff6d00","#00e5ff","#76ff03"];
+const KINDS=[["tulip",.18],["sun",.14],["hydrangea",.09],["wisteria",.09],["poppy",.1],["lavender",.1],["daisy",.1],["rose",.1],["lavwhite",.05],["lotus",.05]];
+// Màu cho từng loài: có thể viết tên màu (red, gold...) hoặc mã #rrggbb
+const KIND_COLORS={
+  tulip:colors,
+  sun:["gold"],
+  hydrangea:["hotpink","deepskyblue","#b388ff","#ffffff"],
+  wisteria:["#7c4dff","#d500f9"],
+  poppy:["red","orange","#ff4081"],
+  daisy:["#ffffff"],
+  rose:["red","hotpink","gold","orangered"],
+  lavwhite:["#ffffff"],
+  lotus:["#ff80ab","#ffffff","#f48fb1"],
+  lavender:["#aa00ff"]
+};
+function pickKind(){
+  let r=rnd(),acc=0;
+  for(const[k,w]of KINDS){acc+=w;if(r<acc)return k}
+  return "tulip";
+}
+
+// ===== Tạo cánh đồng: 11 hàng, hàng gần thì to hơn =====
+const items=[];
+const ROWS=11;
+for(let r=0;r<ROWS;r++){
+  const t=r/(ROWS-1), y=440+t*250, n=Math.round(14+t*10), s=.42+t*1.05;
+  for(let i=0;i<n;i++){
+    const x=(i+rnd()*.9)/n*1280-40, kind=pickKind();
+    const cs=KIND_COLORS[kind];
+    items.push({x,y:y+rnd()*14,s:s*(.85+rnd()*.3),kind,c:cs[Math.floor(rnd()*cs.length)],d:-rnd()*4});
+  }
+}
+items.sort((a,b)=>a.y-b.y);
+const field=document.getElementById("field");
+field.innerHTML=items.map(f=>
+  `<g transform="translate(${f.x.toFixed(1)} ${f.y.toFixed(1)}) scale(${f.s.toFixed(2)})"><g class="sw" style="animation-delay:${f.d.toFixed(2)}s"><use href="#${f.kind}" ${f.kind==="sun"?"":`color="${f.c}"`}/></g></g>`
+).join("");
+
+// ===== Bướm bay lên từ hoa =====
+const FLY_COLORS=["red","deepskyblue","gold","darkviolet","hotpink","lime","orange","blue"];
+const FLY_COUNT=10;
+const flyers=document.getElementById("flyers");
+let fh="";
+for(let i=0;i<FLY_COUNT;i++){
+  const f=items[Math.floor(rnd()*items.length)];
+  const c=FLY_COLORS[i%FLY_COLORS.length];
+  const dur=(6+rnd()*5).toFixed(1);
+  const delay=(-rnd()*11).toFixed(1);
+  const dx=(rnd()*160-80).toFixed(0);
+  const x=f.x.toFixed(1), y=(f.y-90*f.s).toFixed(1);
+  fh+=`<g transform="translate(${x} ${y})"><g class="pop" style="--dur:${dur}s;--delay:${delay}s;--dx:${dx}px"><g transform="scale(.9)">
+    <path class="bfw" d="M0 0C-14-14-18-2-8 4C-18 8-12 18 0 6Z" fill="${c}"/>
+    <path class="bfw" d="M0 0C14-14 18-2 8 4C18 8 12 18 0 6Z" fill="${c}"/>
+    <ellipse rx="1.6" ry="6" fill="#2a1a14"/>
+  </g></g></g>`;
+}
+flyers.innerHTML=fh;
+
+// ===== Thời điểm trong ngày =====
+const P={
+ morning:{a:"#00b4ff",b:"#fff176",x:260,y:250,ink:"#fff",h1:"#9cc29a",h2:"#7aad6c",tint:.08,tc:"#ffb27a",sun:"#fff0c0"},
+ noon:{a:"#0091ea",b:"#7fe3ff",x:900,y:120,ink:"#fff",h1:"#8fb98a",h2:"#6ea35f",tint:0,tc:"#ff7a3c",sun:"#fff3b0"},
+ sunset:{a:"#7b1fa2",b:"#ff4081",x:600,y:330,ink:"#fff",h1:"#6f8a6e",h2:"#4d7648",tint:.2,tc:"#ff6a2c",sun:"#ffd9a0"}
+};
+const $=id=>document.getElementById(id);
+function setTime(k){
+  const p=P[k];
+  $("s1").setAttribute("stop-color",p.a);$("s2").setAttribute("stop-color",p.b);
+  for(const id of["sunDisc","sunCore"]){$(id).setAttribute("cx",p.x);$(id).setAttribute("cy",p.y)}
+  $("sunCore").setAttribute("fill",p.sun);
+  $("h1").setAttribute("fill",p.h1);$("h2").setAttribute("fill",p.h2);
+  $("tint").setAttribute("fill",p.tc);$("tint").setAttribute("opacity",p.tint);
+  document.documentElement.style.setProperty("--ink",p.ink);
+  document.querySelectorAll(".ctl button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===k));
+}
+document.querySelectorAll(".ctl button").forEach(b=>b.addEventListener("click",()=>setTime(b.dataset.t)));
+setTime("noon");
+
+// ===== NỘI DUNG THIỆP: chỉnh ở đây =====
+const INVITE={
+  name:"nàng thơ xinh xắn ạ",
+  title:"Hôm nay chư vị tiên nữ đây cảm thấy thế nào ạ?",
+  body:"Không biết tại hạ có thể thỉnh cầu vị cô nương được không ạ?",
+  from:"— Ilyan Nhược Hiên ",
+  mapUrl:"",    
+  image:""      
+};
+
+$("invTitle").textContent=INVITE.title;
+$("invTo").textContent="Gửi "+INVITE.name+",";
+$("invBody").textContent=INVITE.body;
+$("invFrom").textContent=INVITE.from;
+if(INVITE.mapUrl){$("invMap").href=INVITE.mapUrl;$("invMap").hidden=false}
+if(INVITE.image){$("invImg").src=INVITE.image;$("invImg").hidden=false}
+
+const invEl=$("inv"), invCard=invEl.querySelector(".inv-card"), invClose=invEl.querySelector(".inv-close");
+
+// Thiệp nở ra từ đúng bông hoa vừa bấm
+function openInvite(x,y){
+  invEl.hidden=false;
+  const w=invCard.offsetWidth, h=invCard.offsetHeight;
+  const left=(innerWidth-w)/2, top=(innerHeight-h)/2;
+  invCard.style.transformOrigin=`${x-left}px ${y-top}px`;
+  invCard.style.animation="none"; void invCard.offsetWidth; invCard.style.animation="";
+  invClose.focus({preventScroll:true});
+}
+function closeInvite(){invEl.hidden=true}
+
+field.addEventListener("click",e=>{
+  if(e.target.closest(".sw")) openInvite(e.clientX,e.clientY);
+});
+invEl.addEventListener("click",e=>{
+  if(e.target===invEl || e.target.closest(".inv-close")) closeInvite();
+});
+document.addEventListener("keydown",e=>{
+  if(e.key==="Escape" && !invEl.hidden) closeInvite();
+});
+</script>
+</body>
+</html>
